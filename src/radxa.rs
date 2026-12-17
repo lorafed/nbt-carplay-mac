@@ -72,7 +72,11 @@ fn sd_dirs() -> Vec<PathBuf> {
     if let Ok(d) = std::env::var("NBT_SD_DIR") {
         return Some(PathBuf::from(d)).filter(|d| d.is_dir()).into_iter().collect();
     }
-    ('D'..='Z').map(|c| PathBuf::from(format!("{c}:\\"))).filter(|p| p.join("config.txt").exists() && (p.join("before.txt").exists() || p.join("hw_intfc.conf").exists())).collect()
+    #[cfg(windows)]
+    let roots: Vec<PathBuf> = ('D'..='Z').map(|c| PathBuf::from(format!("{c}:\\"))).collect();
+    #[cfg(not(windows))]
+    let roots: Vec<PathBuf> = std::fs::read_dir("/Volumes").into_iter().flatten().flatten().map(|e| e.path()).collect();
+    roots.into_iter().filter(|p| p.join("config.txt").exists() && (p.join("before.txt").exists() || p.join("hw_intfc.conf").exists())).collect()
 }
 
 /// Make SD card: the Radxa's system onto the card (erases it), then the Wi-Fi like Prepare SD card

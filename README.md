@@ -626,6 +626,14 @@ Rust stable (MSVC). From this folder: `cargo build --release`, and for the link 
 `cargo build --release --manifest-path car-link/Cargo.toml` (standard library only). The exe icon and version details need the
 Windows SDK's rc.exe; without it, the exe builds without them.
 
+### macOS
+
+The same code builds and runs on a Mac (`cargo build --release`, then run `target/release/NBT-CarPlay`; no arguments
+opens the window). Use a USB/Thunderbolt Ethernet adapter for the ENET cable: macOS gives it a self-assigned 169.254
+address about a minute after the cable is in (System Settings > Network shows "Self-Assigned IP"). On a Mac the app
+uses `ifconfig`, `arp -an`, `curl`, `open` and `caffeinate` in place of the Windows tools. If macOS asks whether the app
+or Terminal may find devices on the local network, click Allow.
+
 ## Credits and licences
 
 This installer is GPL-3.0-only ([LICENSE](LICENSE)), based on the open-source nbt-android-auto project. The CarPlay

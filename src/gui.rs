@@ -7,6 +7,7 @@ use std::process::{Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+#[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const GREEN: Color32 = Color32::from_rgb(70, 190, 110);
 const RED: Color32 = Color32::from_rgb(230, 80, 80);
@@ -650,6 +651,7 @@ impl App {
                 if !stopped && s.lock().unwrap().stop {
                     stopped = true;
                     // the job and its download; the card writer (administrator) sees that the job is gone and stops by itself
+                    #[cfg(windows)]
                     let _ = crate::system_cmd(r"System32\taskkill.exe").args(["/PID", &child.id().to_string(), "/T", "/F"]).stdout(Stdio::null()).stderr(Stdio::null()).status();
                     let _ = child.kill();
                 }
@@ -1740,6 +1742,16 @@ fn first_instance() -> bool {
         let name: Vec<u16> = "Local\\nbt-aa-carplay-window".encode_utf16().chain([0]).collect();
         let h = CreateMutexW(std::ptr::null(), 0, name.as_ptr());
         return !(h.is_null() || GetLastError() == 183); // ERROR_ALREADY_EXISTS; the handle lives until exit
+    }
+    // elsewhere: a lock on a file in the temp folder, held until exit
+    #[cfg(not(windows))]
+    {
+        static LOCK: std::sync::OnceLock<std::fs::File> = std::sync::OnceLock::new();
+        let Ok(f) = std::fs::File::create(std::env::temp_dir().join("nbt-aa-carplay-window.lock")) else { return true };
+        if f.try_lock().is_err() {
+            return false;
+        }
+        let _ = LOCK.set(f);
     }
     #[allow(unreachable_code)]
     true

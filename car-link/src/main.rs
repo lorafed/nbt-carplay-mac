@@ -36,6 +36,7 @@ fn ssh_at(addr: &SocketAddr) -> bool {
 }
 
 /// a Windows program by its full path (never a same-named exe next to this one), no console window of its own
+#[cfg(windows)]
 fn system_output(rel: &str, arg: &str) -> String {
     let windir = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
     #[allow(unused_mut)]
@@ -46,6 +47,16 @@ fn system_output(rel: &str, arg: &str) -> String {
         c.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
     }
     c.arg(arg).output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default()
+}
+
+/// macOS: arp -an and ifconfig, by their full paths, for the Windows tool names
+#[cfg(not(windows))]
+fn system_output(rel: &str, _arg: &str) -> String {
+    let mut c = if rel.ends_with("arp.exe") { std::process::Command::new("/usr/sbin/arp") } else { std::process::Command::new("/sbin/ifconfig") };
+    if rel.ends_with("arp.exe") {
+        c.arg("-an");
+    }
+    c.output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default()
 }
 
 fn ipv4s(text: &str) -> Vec<Ipv4Addr> {

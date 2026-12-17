@@ -62,7 +62,30 @@ pub(crate) fn removable_drives() -> Vec<(String, String)> {
         v
     }
     #[cfg(not(windows))]
-    Vec::new()
+    {
+        // macOS: volumes mounted under /Volumes whose diskutil "Device Location" is External, so never a laptop disk
+        // (the boot disk reports Internal, and APFS volumes have no "Internal:" line, so key off Device Location).
+        // Read-only: formatting is left to Disk Utility. File system normalised to "FAT32" so the known-good check fires.
+        let mut v = Vec::new();
+        for e in std::fs::read_dir("/Volumes").into_iter().flatten().flatten() {
+            let mount = e.path();
+            let info = match std::process::Command::new("/usr/sbin/diskutil").arg("info").arg(&mount).output() {
+                Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).into_owned(),
+                _ => continue,
+            };
+            let field = |k: &str| info.lines().find_map(|l| l.trim().strip_prefix(k).map(|r| r.trim().to_string()));
+            if field("Device Location:").as_deref() != Some("External") {
+                continue; // only external media, never the internal disk
+            }
+            let fs = match field("File System Personality:") {
+                Some(p) if p.to_ascii_uppercase().contains("FAT32") => "FAT32".to_string(),
+                Some(p) => p,
+                None => "not ready".to_string(),
+            };
+            v.push((mount.to_string_lossy().into_owned(), fs));
+        }
+        v
+    }
 }
 
 /// format a removable drive as FAT32 (erases it). Only ever called on a drive `removable_drives()` returned,
