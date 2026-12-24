@@ -58,4 +58,12 @@ ImageDraw.Draw(edge).rounded_rectangle([1,1,S-2,S-2],radius=R-1,outline=(255,255
 edge=Image.composite(edge,Image.new("RGBA",(S,S),(0,0,0,0)),mask)
 img=Image.alpha_composite(img,edge)
 
+# --- inset to Apple's macOS icon grid: 824/1024 artwork, transparent margin ---
+P=824
+inner=img.resize((P,P),Image.LANCZOS)
+canvas=Image.new("RGBA",(S,S),(0,0,0,0))
+off=(S-P)//2
+canvas.paste(inner,(off,off),inner)
+img=canvas
+
 m=f"{out}/nbt-carplay-mac-1024.png"; img.save(m); print("saved",m,img.size)
