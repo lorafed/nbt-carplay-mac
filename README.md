@@ -632,7 +632,9 @@ The same code builds and runs on a Mac (`cargo build --release`, then run `targe
 opens the window). Use a USB/Thunderbolt Ethernet adapter for the ENET cable: macOS gives it a self-assigned 169.254
 address about a minute after the cable is in (System Settings > Network shows "Self-Assigned IP"). On a Mac the app
 uses `ifconfig`, `arp -an`, `curl`, `open` and `caffeinate` in place of the Windows tools. If macOS asks whether the app
-or Terminal may find devices on the local network, click Allow.
+or Terminal may find devices on the local network, click Allow. The remote-install helper is a separate crate and is not
+built by the command above: `cargo build --release --manifest-path car-link/Cargo.toml`. Format the unlock USB stick as
+MS-DOS (FAT) in Disk Utility first — on macOS the app finds the stick and writes to it, but does not format it.
 
 ## Credits and licences
 
