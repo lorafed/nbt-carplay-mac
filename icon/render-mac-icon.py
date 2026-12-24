@@ -2,8 +2,7 @@ from PIL import Image, ImageDraw, ImageFont
 import os
 S = 1024
 R = 229
-out = "os.path.dirname(os.path.abspath(__file__))"
-os.makedirs(out, exist_ok=True)
+out = os.path.dirname(os.path.abspath(__file__))
 
 def lerp(a, b, t): return tuple(round(a[i] + (b[i]-a[i])*t) for i in range(3))
 top, bot = (29,39,48), (10,13,16)  # #1d2730 -> #0a0d10
@@ -41,6 +40,6 @@ d.text((512, 452), "NBT", font=font, fill=(243,246,249,255), anchor="mm")
 # blue underline
 d.rounded_rectangle([356,636,668,654], radius=9, fill=(28,105,212,255))
 
-master = f"{out}/icon_1024.png"
+master = f"{out}/nbt-carplay-mac-1024.png"
 img.save(master)
 print("master:", master, img.size)
