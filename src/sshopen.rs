@@ -63,9 +63,12 @@ pub(crate) fn removable_drives() -> Vec<(String, String)> {
     }
     #[cfg(not(windows))]
     {
-        // macOS: volumes mounted under /Volumes whose diskutil "Device Location" is External, so never a laptop disk
-        // (the boot disk reports Internal, and APFS volumes have no "Internal:" line, so key off Device Location).
-        // Read-only: formatting is left to Disk Utility. File system normalised to "FAT32" so the known-good check fires.
+        // macOS: volumes mounted under /Volumes that are removable media, matching Windows' DRIVE_REMOVABLE intent.
+        // Key off "Removable Media: Removable": a USB stick or SD card reports it; the internal disk and an external
+        // SSD/HDD report "Fixed", and a mounted disk image reports "Virtual: Yes" — all excluded, so the app never
+        // writes to someone's backup drive or a .dmg. (Device Location is not used: an SD card in a built-in reader
+        // reports Internal yet is real removable media.) Read-only: formatting is left to Disk Utility. The file
+        // system is normalised to "FAT32" so the known-good check fires.
         let mut v = Vec::new();
         for e in std::fs::read_dir("/Volumes").into_iter().flatten().flatten() {
             let mount = e.path();
@@ -74,8 +77,8 @@ pub(crate) fn removable_drives() -> Vec<(String, String)> {
                 _ => continue,
             };
             let field = |k: &str| info.lines().find_map(|l| l.trim().strip_prefix(k).map(|r| r.trim().to_string()));
-            if field("Device Location:").as_deref() != Some("External") {
-                continue; // only external media, never the internal disk
+            if field("Removable Media:").as_deref() != Some("Removable") || field("Virtual:").as_deref() == Some("Yes") {
+                continue; // removable media only: never the internal disk, an external SSD/HDD, or a disk image
             }
             let fs = match field("File System Personality:") {
                 Some(p) if p.to_ascii_uppercase().contains("FAT32") => "FAT32".to_string(),
@@ -130,8 +133,10 @@ fn drive_bytes(root: &str) -> Option<u64> {
     (unsafe { GetDiskFreeSpaceExW(w.as_ptr(), &mut a, &mut total, &mut c) } != 0).then_some(total)
 }
 #[cfg(not(windows))]
-pub(crate) fn format_fat32(_root: &str) -> R<()> {
-    Ok(())
+pub(crate) fn format_fat32(root: &str) -> R<()> {
+    // macOS: this app does not format the stick (no destructive diskutil eraseDisk). Never report a silent success:
+    // that let a non-FAT32 or non-empty stick reach "Stick ready" and fail in the car.
+    Err(format!("On macOS this app does not format the stick. Erase {root} in Disk Utility as \"MS-DOS (FAT)\" (that is FAT32) so it is empty, then click Prepare USB stick again. Nothing was changed."))
 }
 
 /// a software-update file is a tar archive ("ustar" at byte 257); anything else is not the unlock file
