@@ -16,6 +16,7 @@ const ORANGE: Color32 = Color32::from_rgb(235, 150, 60);
 
 const TITLE: &str = "NBT CarPlay";
 const ESYSMAX: &str = "https://esysmax.com";
+const PORT_REPO: &str = "https://github.com/lorafed/nbt-carplay-mac";
 const UPSTREAM: &str = "https://github.com/JayJay3071/nbt-android-auto";
 const BASED_ON: &str = "Based on nbt-android-auto by JayJay3071, Valentin Radu, nanaisu";
 /// The upstream notices, shown in full and unmodified on the About page (the permission's condition 3).
@@ -151,6 +152,12 @@ fn about(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
                 ui.label("free installer by");
                 if ui.link(RichText::new("esysmax.com").size(16.0)).on_hover_text(ESYSMAX).clicked() {
                     let _ = crate::system_cmd("explorer.exe").arg(ESYSMAX).spawn();
+                }
+            });
+            ui.horizontal_wrapped(|ui| {
+                ui.label("macOS port by");
+                if ui.link(RichText::new("Federico Lora").size(16.0)).on_hover_text(PORT_REPO).clicked() {
+                    let _ = crate::system_cmd("explorer.exe").arg(PORT_REPO).spawn();
                 }
             });
             ui.horizontal_wrapped(|ui| {
