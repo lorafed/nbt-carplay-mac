@@ -640,6 +640,11 @@ This installer is GPL-3.0-only ([LICENSE](LICENSE)), based on the open-source nb
 package is not part of this program and stays under its own licences. The upstream notices, the licences and how the
 package is checked are in [NOTICE.md](NOTICE.md) and on the app's About page.
 
+This repository is an unofficial **macOS port**. The original NBT CarPlay is by **Kadir R.**
+([esysmax.com](https://esysmax.com), [github.com/kdrcoding](https://github.com/kdrcoding)) and is published here with
+the author's permission; the macOS port is by Federico Lora (with Claude), GPL-3.0-only like the original. See
+[NOTICE.md](NOTICE.md) for the full list of changes and every upstream credit.
+
 ---
 
 Made by [esysmax.com](https://esysmax.com)

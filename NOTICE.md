@@ -2,6 +2,25 @@
 
 **NBT CarPlay** is published by esysmax.com (<https://esysmax.com>) as a free installer. It is based on nbt-android-auto by JayJay3071, Valentin Radu, nanaisu: <https://github.com/JayJay3071/nbt-android-auto>.
 
+## macOS port
+
+This repository is an unofficial **macOS port** of NBT CarPlay. The original program is by **Kadir R.** (esysmax.com,
+<https://esysmax.com>, <https://github.com/kdrcoding>), who gave permission to publish this port. All of the original
+work, and every author credit and licence notice in this file, are kept unchanged. The port is licensed under the same
+GNU General Public License version 3 only (GPL-3.0-only) and publishes its complete source.
+
+Changes made in this port (stated under GPL-3.0 §5a), by Federico Lora with Claude, December 2026:
+
+- `src/main.rs`, `src/gui.rs`, `src/radxa.rs`, `car-link/src/main.rs`: map the Windows tools to their macOS
+  counterparts (`ifconfig`, `arp -an`, `curl`, `open`, `caffeinate`, `sw_vers`), read macOS `ifconfig`/`arp` output,
+  send the vehicle discovery to each interface's directed broadcast (macOS sends `255.255.255.255` out of the main
+  interface only), guard the Stop button's `taskkill` to Windows so `child.kill()` is used on macOS, and keep one
+  window at a time with a file lock.
+- `src/sshopen.rs`: list the unlock USB stick on macOS from `/Volumes` (external volumes only, found via `diskutil`);
+  formatting the stick is left to Disk Utility.
+
+The port does not change the installer's behaviour on the car, the bundled files, or any of the credits below.
+
 ## This installer
 
 - It is a Rust rewrite of the Python installer of nbt-android-auto. That installer is GPL-3.0-only. This
