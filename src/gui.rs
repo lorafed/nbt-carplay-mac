@@ -9,7 +9,7 @@ use std::time::Duration;
 
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-const GREEN: Color32 = Color32::from_rgb(70, 190, 110);
+const GREEN: Color32 = Color32::from_rgb(104, 191, 127);
 const RED: Color32 = Color32::from_rgb(230, 80, 80);
 const BLUE: Color32 = Color32::from_rgb(28, 105, 212);
 const ORANGE: Color32 = Color32::from_rgb(235, 150, 60);
@@ -25,7 +25,7 @@ Required Notice: Copyright (c) 2026 Valentin Radu <valentin.radu@valinet.ro>\n\n
 Required Notice: Copyright (c) 2026 JayJay3071 and the NBT Android Auto contributors\n\n\
 Required Notice: Copyright (c) 2026 nanaisu - NBT-AAD (https://github.com/Sq00ky/Supra-iDrive6-Android-Auto)";
 const PERMISSION: &str = include_str!("../notices/PERMISSION-valinet-binary-releases.txt");
-const AMBER: Color32 = Color32::from_rgb(230, 170, 60);
+const AMBER: Color32 = Color32::from_rgb(212, 168, 92);
 const ENTRYNAV2: &str = "https://github.com/Jiraiya43/EntryNav2-Android-Auto";
 const ENCARPLAY: &str = "https://github.com/oguzkarcan/EntryNav2-CarPlay";
 const NBTEVO: &str = "https://github.com/st1ng/nbtevo-carplay-advanced";
@@ -71,21 +71,78 @@ fn bold(text: &str, size: f32) -> RichText {
     RichText::new(text).size(size).strong().family(egui::FontFamily::Name("bold".into()))
 }
 
-/// the look of the window: dark always, Windows' own font, grey text that can be read
+/// the look of the window: dark always, the OS's own font, grey text that can be read
 fn look(ctx: &egui::Context) {
     ctx.set_theme(egui::Theme::Dark);
     ctx.all_styles_mut(|s| {
         s.visuals.weak_text_color = Some(Color32::from_gray(168));
-        s.text_styles.insert(egui::TextStyle::Small, egui::FontId::proportional(12.0));
+
+        // a clear type hierarchy; the OS font has no separate bold file, so headings lead on size
+        s.text_styles.insert(egui::TextStyle::Heading, egui::FontId::proportional(20.0));
+        s.text_styles.insert(egui::TextStyle::Body, egui::FontId::proportional(14.0));
+        s.text_styles.insert(egui::TextStyle::Button, egui::FontId::proportional(14.0));
+        s.text_styles.insert(egui::TextStyle::Small, egui::FontId::proportional(11.5));
+        s.text_styles.insert(egui::TextStyle::Monospace, egui::FontId::monospace(13.0));
+
+        // a calm, native-feeling dark theme; BLUE stays the only accent (selection + pressed)
+        let v = &mut s.visuals;
+        v.window_fill = Color32::from_gray(30); // main panel, lighter than the gray(21) sidebar rail
+        v.panel_fill = Color32::from_gray(30);
+        v.window_stroke = egui::Stroke::new(1.0, Color32::from_gray(60));
+        v.extreme_bg_color = Color32::from_gray(18); // recessed fields (the root-password box)
+        v.window_corner_radius = egui::CornerRadius::same(8);
+        for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
+            w.corner_radius = egui::CornerRadius::same(6);
+        }
+        v.widgets.noninteractive.bg_fill = Color32::from_gray(30);
+        v.widgets.noninteractive.weak_bg_fill = Color32::from_gray(30);
+        v.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, Color32::from_gray(48)); // hairline dividers
+        v.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, Color32::from_gray(200));
+        v.widgets.inactive.weak_bg_fill = Color32::from_gray(46); // resting buttons: a real surface
+        v.widgets.inactive.bg_fill = Color32::from_gray(46);
+        v.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, Color32::from_gray(66));
+        v.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, Color32::from_gray(222));
+        v.widgets.inactive.expansion = 0.0;
+        v.widgets.hovered.weak_bg_fill = Color32::from_gray(60); // clear hover lift
+        v.widgets.hovered.bg_fill = Color32::from_gray(60);
+        v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, Color32::from_gray(92));
+        v.widgets.hovered.fg_stroke = egui::Stroke::new(1.0, Color32::from_gray(236));
+        v.widgets.hovered.expansion = 1.0;
+        v.widgets.active.weak_bg_fill = Color32::from_gray(74);
+        v.widgets.active.bg_fill = Color32::from_gray(74);
+        v.widgets.active.bg_stroke = egui::Stroke::new(1.0, BLUE);
+        v.widgets.active.fg_stroke = egui::Stroke::new(1.0, Color32::WHITE);
+        v.widgets.active.expansion = 1.0;
+        v.selection.bg_fill = Color32::from_rgb(40, 120, 224);
+        v.selection.stroke = egui::Stroke::new(1.0, Color32::WHITE);
+        v.window_shadow = egui::epaint::Shadow { offset: [0, 6], blur: 24, spread: 0, color: Color32::from_black_alpha(96) };
+        v.popup_shadow = egui::epaint::Shadow { offset: [0, 4], blur: 16, spread: 0, color: Color32::from_black_alpha(80) };
+
+        s.spacing.button_padding = egui::vec2(12.0, 7.0);
+        s.spacing.item_spacing = egui::vec2(8.0, 8.0);
     });
     let mut fonts = egui::FontDefinitions::default();
-    let builtin = fonts.families[&egui::FontFamily::Proportional].clone(); // behind it: signs Segoe UI lacks
-    let dir = PathBuf::from(std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into())).join("Fonts");
-    for (family, file) in [(egui::FontFamily::Proportional, "segoeui.ttf"), (egui::FontFamily::Name("bold".into()), "seguisb.ttf")] {
+    let builtin = fonts.families[&egui::FontFamily::Proportional].clone(); // behind it: glyphs the OS font lacks
+    #[cfg(windows)]
+    let face_files: [(egui::FontFamily, PathBuf); 2] = {
+        let dir = PathBuf::from(std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into())).join("Fonts");
+        [
+            (egui::FontFamily::Proportional, dir.join("segoeui.ttf")),
+            (egui::FontFamily::Name("bold".into()), dir.join("seguisb.ttf")),
+        ]
+    };
+    #[cfg(not(windows))]
+    let face_files: [(egui::FontFamily, PathBuf); 2] = [
+        // SF Pro for both: bold rides on size + brighter strong colour (no separate SF bold file exists)
+        (egui::FontFamily::Proportional, PathBuf::from("/System/Library/Fonts/SFNS.ttf")),
+        (egui::FontFamily::Name("bold".into()), PathBuf::from("/System/Library/Fonts/SFNS.ttf")),
+    ];
+    for (family, path) in face_files {
         let mut names = builtin.clone();
-        if let Ok(data) = std::fs::read(dir.join(file)) {
-            fonts.font_data.insert(file.into(), Arc::new(egui::FontData::from_owned(data)));
-            names.insert(0, file.into());
+        if let Ok(data) = std::fs::read(&path) {
+            let key = path.to_string_lossy().into_owned();
+            fonts.font_data.insert(key.clone(), Arc::new(egui::FontData::from_owned(data)));
+            names.insert(0, key);
         }
         fonts.families.insert(family, names);
     }
@@ -1480,13 +1537,13 @@ impl eframe::App for App {
                         ui.label("No answer from the customer's car link: its window open, VPN on at both ends, ENET cable in, ignition on?");
                     }
                     (None, true, _) if cable && adapter.is_some() => {
-                        dot(ui, Color32::from_rgb(230, 170, 60));
+                        dot(ui, AMBER);
                         ui.add(egui::Label::new(format!("The car answers, but through a Wi-Fi ENET adapter or router (this laptop got {} from it). \
                             The head unit is searched there too, but its SSH is usually only reached on a plain ENET cable: \
                             the laptop's network port straight to the car's OBD port.", adapter.map(|a| a.to_string()).unwrap_or_default())).wrap());
                     }
                     (None, true, _) if cable => {
-                        dot(ui, Color32::from_rgb(230, 170, 60));
+                        dot(ui, AMBER);
                         ui.add(egui::Label::new("The car answers on the ENET cable, but no head unit opens SSH (port 22 or 31). SSH is closed: \
                             NBT - just click Install (it opens SSH with a USB stick: the NBT Open SSH page) or FeatureInstaller (FC); NBT EVO / EntryNav2 - their own SSH unlock. Just restarted? \
                             The head unit can take another address for a few minutes: it keeps looking.").wrap());
