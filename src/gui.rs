@@ -927,11 +927,23 @@ impl App {
                 if ui.horizontal(|ui| ui.add(b)).inner.clicked() {
                     self.erase_click("ssh-stick", ctx);
                 }
-                step(ui, "3", "In the car: ignition on, ENET cable in, stick into the NBT's USB port (armrest), iDrive > Settings > \
-                    Software update > Update software. iDrive then says \"Operation currently not available\" (or another error): normal. \
-                    Leave the stick in 30 seconds, then restart the head unit: hold the volume knob until iDrive goes off and starts again \
-                    (about 30 seconds), stick still in. Wait about 2 minutes. Not \"ready\" under step 4 after 5 minutes: do step 3 again. \
-                    Still not: leave the stick in with the ignition on for 30 minutes, no restart (one owner's NBT needed that).");
+                step(ui, "3", "In the car (parked):");
+                let bullet = |ui: &mut egui::Ui, text: &str| {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.add_space(22.0);
+                        ui.label(RichText::new("•").color(BLUE));
+                        ui.label(text);
+                    });
+                };
+                bullet(ui, "Ignition on, ENET cable in.");
+                bullet(ui, "Put the stick into the NBT's USB port (armrest).");
+                bullet(ui, "iDrive > Settings > Software update > Update software.");
+                bullet(ui, "iDrive shows \"Operation currently not available\" (or another error) — this is normal.");
+                bullet(ui, "Leave the stick in for 30 seconds.");
+                bullet(ui, "Restart the head unit: hold the volume knob until iDrive goes dark and starts again (about 30 seconds). Leave the stick in.");
+                bullet(ui, "Wait about 2 minutes, then check step 4.");
+                bullet(ui, "Still not \"ready\" after 5 minutes? Do step 3 again.");
+                bullet(ui, "Still nothing? Leave the stick in with the ignition on for 30 minutes, no restart (one owner's NBT needed that).");
                 step(ui, "4", "The line under the button says ready (port 31). Then make it permanent, so the stick is not needed again:");
                 let on31 = car.as_ref().is_some_and(|(_, p)| *p == 31);
                 let b = egui::Button::new(RichText::new("Make SSH permanent").size(17.0).strong().color(Color32::WHITE)).fill(BLUE).min_size(egui::vec2(ui.available_width(), 42.0));
