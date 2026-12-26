@@ -22,8 +22,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleName</key><string>NBT CarPlay</string>
   <key>CFBundleDisplayName</key><string>NBT CarPlay</string>
   <key>CFBundleIdentifier</key><string>com.lorafed.nbt-carplay</string>
-  <key>CFBundleVersion</key><string>1.2.3</string>
-  <key>CFBundleShortVersionString</key><string>1.2.3</string>
+  <key>CFBundleVersion</key><string>1.2.4</string>
+  <key>CFBundleShortVersionString</key><string>1.2.4</string>
   <key>CFBundleExecutable</key><string>NBT-CarPlay</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>

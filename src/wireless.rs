@@ -9,11 +9,11 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-pub const VERSION: &str = "2026.12.20.3";
+pub const VERSION: &str = "2026.12.25";
 pub static PACKAGE: Package = Package {
-    prefix: "nbt-wireless-v", ext: ".zip", file: "nbt-wireless-v2026.12.20.3.zip",
-    url: "https://github.com/aurimelisprojects/nbt-wireless/releases/download/v2026.12.20.3/nbt-wireless-v2026.12.20.3.zip",
-    sha256: "8f33504e380f480ca00e93f622b2c9fd2c09808c669b6d3918cbcee98f852fab",
+    prefix: "nbt-wireless-v", ext: ".zip", file: "nbt-wireless-v2026.12.25.zip",
+    url: "https://github.com/aurimelisprojects/nbt-wireless/releases/download/v2026.12.25/nbt-wireless-v2026.12.25.zip",
+    sha256: "54d71c44969eb1c65a31bf462a5a6c4a89fd1d69e4ad979a2ab0ad46037d6035",
     sha_hook: "NBT_TEST_WIRELESS_SHA256", url_hook: "NBT_WIRELESS_URL", what: "nbt-wireless (wireless CarPlay for the NBT)",
 };
 
