@@ -1484,6 +1484,16 @@ pub(crate) fn car_hosts() -> Vec<String> {
     v
 }
 
+/// The addresses a head unit normally sits on — tried before the arp / range sweep, so the common
+/// wired case connects on the first probe without paying for neighbours(). EN_HOST is skipped in tests.
+pub(crate) fn quick_car() -> Option<(String, u16)> {
+    let mut hosts = vec![DEFAULT_HOST];
+    if std::env::var("NBT_SCAN_HOSTS").is_err() {
+        hosts.push(EN_HOST);
+    }
+    hosts.into_iter().find_map(|h| [22u16, 31].into_iter().find(|&p| ssh_answers(h, p)).map(|p| (h.to_string(), p)))
+}
+
 /// What one address does on a port: the SSH greeting, a refusal (a device is there, that port closed) or nothing.
 fn port_state(host: &str, port: u16) -> &'static str {
     let Some(addr) = (host, port).to_socket_addrs().ok().and_then(|mut a| a.next()) else { return "bad address" };

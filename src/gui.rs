@@ -581,8 +581,11 @@ fn watch_car(s: Arc<Mutex<Shared>>, ctx: egui::Context) {
                     None => None,
                 }
             } else {
-                let hosts = crate::car_hosts(); // NBT / NBT EVO address, the EntryNav2 one, then the cable's neighbours
-                hosts.iter().find_map(|h| [22u16, 31].into_iter().find(|&p| crate::ssh_answers(h, p)).map(|p| (h.clone(), p)))
+                // the known head-unit address first (no arp / range sweep); only if silent, the full neighbour scan
+                crate::quick_car().or_else(|| {
+                    let hosts = crate::car_hosts(); // NBT / NBT EVO address, the EntryNav2 one, then the cable's neighbours
+                    hosts.iter().find_map(|h| [22u16, 31].into_iter().find(|&p| crate::ssh_answers(h, p)).map(|p| (h.clone(), p)))
+                })
             };
             let cable = found.is_none() && remote.is_none() && crate::cable_up();
             let adapter = if cable { crate::adapter_address() } else { None };
@@ -602,7 +605,8 @@ fn watch_car(s: Arc<Mutex<Shared>>, ctx: egui::Context) {
             ctx.request_repaint();
         }
         let found = s.lock().unwrap().car.is_some();
-        std::thread::sleep(Duration::from_secs(if found { 10 } else { 3 }));
+        // re-scan sooner while still looking (snappier detect right after the cable goes in)
+        std::thread::sleep(if found { Duration::from_secs(10) } else { Duration::from_millis(1500) });
     });
 }
 
