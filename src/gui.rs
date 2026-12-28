@@ -71,55 +71,78 @@ fn bold(text: &str, size: f32) -> RichText {
     RichText::new(text).size(size).strong().family(egui::FontFamily::Name("bold".into()))
 }
 
+/// a technical value — version, year range, host, count — in the mono face (the instrument readout)
+fn mono(text: &str, size: f32) -> RichText {
+    RichText::new(text).monospace().size(size)
+}
+
+/// a small status pill: faint fill, hairline stroke, tiny mono caps. Kept off the one blue accent.
+fn chip(ui: &mut egui::Ui, text: &str, color: Color32) {
+    egui::Frame::NONE
+        .fill(color.gamma_multiply(0.14))
+        .stroke(egui::Stroke::new(1.0, color.gamma_multiply(0.55)))
+        .corner_radius(egui::CornerRadius::same(5))
+        .inner_margin(egui::Margin { left: 6, right: 6, top: 1, bottom: 1 })
+        .show(ui, |ui| {
+            ui.label(RichText::new(text.to_uppercase()).size(10.0).strong().color(color).family(egui::FontFamily::Monospace));
+        });
+}
+
+/// a raised content card: fill one step above the page (from the theme), soft radius, even padding
+fn card(style: &egui::Style) -> egui::Frame {
+    egui::Frame::group(style).corner_radius(egui::CornerRadius::same(10)).inner_margin(12.0)
+}
+
 /// the look of the window: dark always, the OS's own font, grey text that can be read
 fn look(ctx: &egui::Context) {
     ctx.set_theme(egui::Theme::Dark);
     ctx.all_styles_mut(|s| {
-        s.visuals.weak_text_color = Some(Color32::from_gray(168));
+        s.visuals.weak_text_color = Some(Color32::from_gray(170));
 
         // a clear type hierarchy; the OS font has no separate bold file, so headings lead on size
-        s.text_styles.insert(egui::TextStyle::Heading, egui::FontId::proportional(20.0));
+        s.text_styles.insert(egui::TextStyle::Heading, egui::FontId::proportional(21.0));
         s.text_styles.insert(egui::TextStyle::Body, egui::FontId::proportional(14.0));
         s.text_styles.insert(egui::TextStyle::Button, egui::FontId::proportional(14.0));
-        s.text_styles.insert(egui::TextStyle::Small, egui::FontId::proportional(11.5));
+        s.text_styles.insert(egui::TextStyle::Small, egui::FontId::proportional(12.0));
         s.text_styles.insert(egui::TextStyle::Monospace, egui::FontId::monospace(13.0));
 
         // a calm, native-feeling dark theme; BLUE stays the only accent (selection + pressed)
         let v = &mut s.visuals;
-        v.window_fill = Color32::from_gray(30); // main panel, lighter than the gray(21) sidebar rail
-        v.panel_fill = Color32::from_gray(30);
-        v.window_stroke = egui::Stroke::new(1.0, Color32::from_gray(60));
-        v.extreme_bg_color = Color32::from_gray(18); // recessed fields (the root-password box)
-        v.window_corner_radius = egui::CornerRadius::same(8);
+        v.window_fill = Color32::from_gray(26); // the base page plane; cards sit a step above it, the rail a step below
+        v.panel_fill = Color32::from_gray(26);
+        v.window_stroke = egui::Stroke::new(1.0, Color32::from_gray(48));
+        v.extreme_bg_color = Color32::from_gray(12); // recessed fields (the root-password box): carved in, below the rail
+        v.window_corner_radius = egui::CornerRadius::same(14);
         for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {
             w.corner_radius = egui::CornerRadius::same(6);
         }
-        v.widgets.noninteractive.bg_fill = Color32::from_gray(30);
-        v.widgets.noninteractive.weak_bg_fill = Color32::from_gray(30);
-        v.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, Color32::from_gray(48)); // hairline dividers
-        v.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, Color32::from_gray(200));
-        v.widgets.inactive.weak_bg_fill = Color32::from_gray(46); // resting buttons: a real surface
-        v.widgets.inactive.bg_fill = Color32::from_gray(46);
-        v.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, Color32::from_gray(66));
-        v.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, Color32::from_gray(222));
+        v.widgets.noninteractive.bg_fill = Color32::from_gray(34); // cards / group frames: a step above the gray(26) page
+        v.widgets.noninteractive.weak_bg_fill = Color32::from_gray(34);
+        v.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0, Color32::from_gray(44)); // hairline dividers / card borders
+        v.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, Color32::from_gray(228));
+        v.widgets.inactive.weak_bg_fill = Color32::from_gray(44); // resting buttons: a real surface above a card
+        v.widgets.inactive.bg_fill = Color32::from_gray(44);
+        v.widgets.inactive.bg_stroke = egui::Stroke::new(1.0, Color32::from_gray(62));
+        v.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, Color32::from_gray(226));
         v.widgets.inactive.expansion = 0.0;
-        v.widgets.hovered.weak_bg_fill = Color32::from_gray(60); // clear hover lift
-        v.widgets.hovered.bg_fill = Color32::from_gray(60);
-        v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, Color32::from_gray(92));
+        v.widgets.hovered.weak_bg_fill = Color32::from_gray(56); // clear hover lift
+        v.widgets.hovered.bg_fill = Color32::from_gray(56);
+        v.widgets.hovered.bg_stroke = egui::Stroke::new(1.0, Color32::from_gray(88));
         v.widgets.hovered.fg_stroke = egui::Stroke::new(1.0, Color32::from_gray(236));
         v.widgets.hovered.expansion = 1.0;
-        v.widgets.active.weak_bg_fill = Color32::from_gray(74);
-        v.widgets.active.bg_fill = Color32::from_gray(74);
+        v.widgets.active.weak_bg_fill = Color32::from_gray(68);
+        v.widgets.active.bg_fill = Color32::from_gray(68);
         v.widgets.active.bg_stroke = egui::Stroke::new(1.0, BLUE);
         v.widgets.active.fg_stroke = egui::Stroke::new(1.0, Color32::WHITE);
-        v.widgets.active.expansion = 1.0;
+        v.widgets.active.expansion = -0.5; // a press sinks (hover lifts +1.0): the tactile "it moved when I pushed it"
         v.selection.bg_fill = Color32::from_rgb(40, 120, 224);
         v.selection.stroke = egui::Stroke::new(1.0, Color32::WHITE);
-        v.window_shadow = egui::epaint::Shadow { offset: [0, 6], blur: 24, spread: 0, color: Color32::from_black_alpha(96) };
+        v.window_shadow = egui::epaint::Shadow { offset: [0, 5], blur: 20, spread: 0, color: Color32::from_black_alpha(80) };
         v.popup_shadow = egui::epaint::Shadow { offset: [0, 4], blur: 16, spread: 0, color: Color32::from_black_alpha(80) };
 
-        s.spacing.button_padding = egui::vec2(12.0, 7.0);
-        s.spacing.item_spacing = egui::vec2(8.0, 8.0);
+        s.spacing.button_padding = egui::vec2(13.0, 8.0);
+        s.spacing.item_spacing = egui::vec2(8.0, 10.0);
+        s.spacing.indent = 16.0; // revealed expander content steps in from its chevron
     });
     let mut fonts = egui::FontDefinitions::default();
     let builtin = fonts.families[&egui::FontFamily::Proportional].clone(); // behind it: glyphs the OS font lacks
@@ -170,7 +193,19 @@ fn update_from(address: &str, mine: &str) -> Update {
 fn update_ui(ui: &mut egui::Ui, update: &Arc<Mutex<Update>>) {
     let now = update.lock().unwrap().clone();
     if let Update::New(v) = &now {
-        link(ui, &format!("Version {v} is out: download it"), LATEST);
+        // a quiet contained banner (faint blue wash), not two loose links in the corner
+        egui::Frame::NONE
+            .fill(BLUE.gamma_multiply(0.16))
+            .corner_radius(egui::CornerRadius::same(6))
+            .inner_margin(egui::Margin::symmetric(8, 6))
+            .show(ui, |ui| {
+                ui.vertical(|ui| {
+                    ui.label(RichText::new(format!("Version {v} is out")).strong().color(LIGHT_BLUE).size(12.5));
+                    if ui.link(RichText::new("Download it").size(12.0).color(LIGHT_BLUE)).on_hover_text(LATEST).on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
+                        let _ = crate::system_cmd("explorer.exe").arg(LATEST).spawn();
+                    }
+                });
+            });
         return;
     }
     if ui.add_enabled(now != Update::Looking, egui::Button::new("Check for updates")).clicked() {
@@ -507,6 +542,7 @@ fn saved_password(dir: &PathBuf) -> String {
 fn dot(ui: &mut egui::Ui, c: Color32) {
     let (r, _) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
     ui.painter().circle_filled(r.center(), 6.0, c);
+    ui.painter().circle_stroke(r.center(), 6.0, egui::Stroke::new(1.0, c.gamma_multiply(1.3))); // a brighter ring so it reads on the card
 }
 
 /// one more line for Details; a percentage takes the place of the one before it
@@ -1138,15 +1174,15 @@ impl App {
         ui.add_space(10.0);
         ui.horizontal(|ui| {
             ui.label(bold("NBT CarPlay", 19.0));
-            // the version big: a phone photo of this window shows at once which one the user has
-            ui.label(bold(concat!("v", env!("CARGO_PKG_VERSION")), 15.0).color(LIGHT_BLUE));
+            // the version big and in the mono face: a phone photo of this window shows at once which one the user has
+            ui.label(mono(concat!("v", env!("CARGO_PKG_VERSION")), 14.0).strong().color(LIGHT_BLUE));
         });
         let item = |ui: &mut egui::Ui, on: bool, text: &str| {
             ui.add(egui::Button::selectable(on, RichText::new(text).size(14.0)).min_size(egui::vec2(ui.available_width(), 32.0)))
         };
         ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| {
             ui.add_space(10.0);
-            ui.label(RichText::new("YOUR CAR").size(12.0).weak());
+            ui.label(mono("YOUR CAR", 11.0).color(Color32::from_gray(130)));
             for g in Unit::ALL {
                 let b = item(ui, self.tab == 0 && self.group == g, g.short()).on_hover_text(g.years());
                 if unit == Some(g) {
@@ -1165,7 +1201,7 @@ impl App {
             };
             tool(ui, 4, "CIC");
             ui.add_space(12.0);
-            ui.label(RichText::new("TOOLS").size(12.0).weak());
+            ui.label(mono("TOOLS", 11.0).color(Color32::from_gray(130)));
             tool(ui, 3, "NBT Open SSH");
             tool(ui, 1, "NBT Wireless (Radxa)");
             tool(ui, 5, "Install for someone");
@@ -1237,27 +1273,29 @@ impl App {
             }
             None => {}
         }
-        egui::Frame::group(ui.style()).inner_margin(6.0).show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.spacing_mut().item_spacing.y = 2.0;
-            let rows: Vec<&'static AppEntry> = APPS.iter().filter(|a| a.unit == g && !a.is_fix()).collect();
-            // one blue button: the usual next click (SSH open already: the first app itself)
-            let first = rows.iter().position(|a| connected && a.btn == Btn::App).unwrap_or(0);
-            for (i, a) in rows.iter().enumerate() {
-                if i > 0 {
-                    ui.separator();
-                }
+        let rows: Vec<&'static AppEntry> = APPS.iter().filter(|a| a.unit == g && !a.is_fix()).collect();
+        // one blue button: the usual next click (SSH open already: the first app itself)
+        let first = rows.iter().position(|a| connected && a.btn == Btn::App).unwrap_or(0);
+        ui.spacing_mut().item_spacing.y = 10.0; // air between cards; the gap + the card border is the divider now
+        for (i, a) in rows.iter().enumerate() {
+            card(ui.style()).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.spacing_mut().item_spacing.y = 4.0;
                 self.app_row(ui, a, i == first, ctx);
-            }
-        });
+            });
+        }
         let fixes: Vec<&'static AppEntry> = APPS.iter().filter(|a| a.unit == g && a.is_fix()).collect();
         if !fixes.is_empty() {
             // a Check that names the fix opens the list
             let open = (log.contains("click Fix iDrive controller") || crate::test_hook("NBT_GUI_FIXES").is_some()).then_some(true);
             egui::CollapsingHeader::new("Fixes: only if something does not work").open(open).show(ui, |ui| {
+                ui.spacing_mut().item_spacing.y = 10.0;
                 for a in fixes {
-                    self.app_row(ui, a, false, ctx);
-                    ui.separator();
+                    card(ui.style()).show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.spacing_mut().item_spacing.y = 4.0;
+                        self.app_row(ui, a, false, ctx);
+                    });
                 }
             });
         }
@@ -1272,14 +1310,14 @@ impl App {
             if !a.url.is_empty() && width > 50.0 {
                 ui.scope(|ui| {
                     ui.set_max_width(width);
-                    let by = egui::Label::new(RichText::new(format!("by {}", a.author())).size(12.0).weak()).truncate().sense(egui::Sense::click());
-                    if ui.add(by).on_hover_text(a.url).clicked() {
+                    let by = egui::Label::new(RichText::new(format!("by {}", a.author())).size(11.5).color(Color32::from_gray(132))).truncate().sense(egui::Sense::click());
+                    if ui.add(by).on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(a.url).clicked() {
                         ui.ctx().open_url(egui::OpenUrl::new_tab(a.url));
                     }
                 });
             }
             if a.new {
-                ui.label(RichText::new("new").small().color(AMBER));
+                chip(ui, "new", AMBER);
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| match a.btn {
                 Btn::InStore => {
@@ -1297,14 +1335,14 @@ impl App {
                     if sure {
                         let key = first;
                         let armed = self.confirm == Some(key);
-                        let mut b = Self::go(if armed { "Sure?" } else { first_label }, 96.0, main);
+                        let mut b = Self::go(if armed { "Sure?" } else { first_label }, 96.0, true); // the entry step of a two-step flow is the primary
                         if armed {
-                            b = b.fill(RED.gamma_multiply(0.6));
+                            b = b.fill(RED.gamma_multiply(0.55)).stroke(egui::Stroke::new(1.0, RED));
                         }
                         if ui.add(b).clicked() {
                             if armed { self.start(first, ctx) } else { self.confirm = Some(key) }
                         }
-                    } else if ui.add(Self::go(first_label, 96.0, main)).clicked() {
+                    } else if ui.add(Self::go(first_label, 96.0, true)).clicked() {
                         self.start(first, ctx);
                     }
                 }
@@ -1333,6 +1371,7 @@ impl App {
                 }
             });
         });
+        ui.add_space(2.0);
         ui.add(egui::Label::new(RichText::new(a.what).weak().size(12.5)).wrap());
         if let Some((label, url)) = a.buy {
             ui.hyperlink_to(RichText::new(label).size(12.0), url);
@@ -1340,7 +1379,7 @@ impl App {
         if let Some(url) = a.page {
             ui.hyperlink_to(RichText::new("Project page").size(12.0), url);
         }
-        egui::CollapsingHeader::new(RichText::new("In the car").size(12.0)).id_salt(a.id).default_open(crate::test_hook("NBT_GUI_INCAR").as_deref() == Some(a.id)).show(ui, |ui| {
+        egui::CollapsingHeader::new(RichText::new("In the car").size(12.5).color(Color32::from_gray(150))).id_salt(a.id).default_open(crate::test_hook("NBT_GUI_INCAR").as_deref() == Some(a.id)).show(ui, |ui| {
             ui.add(egui::Label::new(RichText::new(a.car).size(12.5)).wrap());
             ui.horizontal_wrapped(|ui| {
                 ui.label(RichText::new("Made by").size(12.0).weak());
@@ -1356,9 +1395,9 @@ impl App {
     /// a Remove / Undo button: asks once more before its job; true when the job should start now (Btn::App picks it)
     fn armed(&mut self, ui: &mut egui::Ui, key: &'static str, label: &str, action: &'static str, ctx: &egui::Context) -> bool {
         let armed = self.confirm == Some(key);
-        let mut b = egui::Button::new(if armed { "Sure?" } else { label }).min_size(egui::vec2(84.0, 26.0));
+        let mut b = egui::Button::new(RichText::new(if armed { "Sure?" } else { label }).color(if armed { Color32::WHITE } else { Color32::from_gray(222) })).min_size(egui::vec2(84.0, 26.0));
         if armed {
-            b = b.fill(RED.gamma_multiply(0.35));
+            b = b.fill(RED.gamma_multiply(0.55)).stroke(egui::Stroke::new(1.0, RED));
         }
         if !ui.add(b).clicked() {
             return false;
@@ -1376,7 +1415,9 @@ impl App {
 
     /// a row's own button; blue on one row only
     fn go(label: &str, width: f32, main: bool) -> egui::Button<'static> {
-        let b = egui::Button::new(RichText::new(label).strong().color(Color32::WHITE)).min_size(egui::vec2(width, 28.0));
+        let b = egui::Button::new(RichText::new(label).strong().color(Color32::WHITE))
+            .min_size(egui::vec2(width, 28.0))
+            .corner_radius(egui::CornerRadius::same(6));
         if main { b.fill(BLUE) } else { b }
     }
 
@@ -1388,12 +1429,15 @@ impl App {
         self.app_id = a.app;
     }
 
-    fn button(&mut self, ui: &mut egui::Ui, action: &'static str, label: &str, confirm: bool, ctx: &egui::Context) {
+    fn button(&mut self, ui: &mut egui::Ui, action: &'static str, label: &str, confirm: bool, primary: bool, ctx: &egui::Context) {
         let armed = self.confirm == Some(action);
-        let text = if armed { format!("Sure? Click again") } else { label.to_string() };
-        let mut b = egui::Button::new(text).min_size(egui::vec2(132.0, 34.0));
+        let text = if armed { "Sure? Click again".to_string() } else { label.to_string() };
+        let colored = armed || primary;
+        let mut b = egui::Button::new(RichText::new(text).color(if colored { Color32::WHITE } else { Color32::from_gray(226) })).min_size(egui::vec2(132.0, 34.0));
         if armed {
-            b = b.fill(RED.gamma_multiply(0.35));
+            b = b.fill(RED.gamma_multiply(0.55)).stroke(egui::Stroke::new(1.0, RED));
+        } else if primary {
+            b = b.fill(BLUE);
         }
         if ui.add(b).clicked() {
             if confirm && !armed {
@@ -1493,7 +1537,7 @@ impl eframe::App for App {
             self.unlock_file = p.display().to_string();
         }
         let mut side = egui::Frame::side_top_panel(ui.style());
-        side.fill = Color32::from_gray(21);
+        side.fill = Color32::from_gray(18);
         egui::Panel::left("menu").exact_size(212.0).resizable(false).frame(side).show(ui, |ui| self.menu_ui(ui, unit));
         egui::CentralPanel::default().show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 8.0;
@@ -1602,10 +1646,15 @@ impl eframe::App for App {
                             } else {
                                 "Not sure which head unit you have? Cable in, then click Check: the app finds out and opens its page."
                             };
-                            egui::Frame::group(ui.style()).stroke(egui::Stroke::new(1.0, AMBER)).inner_margin(10.0).show(ui, |ui| {
-                                ui.set_width(ui.available_width());
-                                ui.colored_label(AMBER, next);
-                            });
+                            // a calm informational note: faint amber wash, readable grey body, no shouting full border
+                            egui::Frame::NONE
+                                .fill(AMBER.gamma_multiply(0.10))
+                                .corner_radius(egui::CornerRadius::same(6))
+                                .inner_margin(egui::Margin { left: 12, right: 10, top: 9, bottom: 9 })
+                                .show(ui, |ui| {
+                                    ui.set_width(ui.available_width());
+                                    ui.add(egui::Label::new(RichText::new(next).color(Color32::from_gray(210))).wrap());
+                                });
                         }
                     }
                     let target_ready = !self.link_requested() || remote.is_some();
@@ -1626,10 +1675,13 @@ impl eframe::App for App {
                             });
                         });
                         if ours {
+                            ui.add_space(8.0);
+                            ui.separator(); // a footer: these act on the head unit, not on one app
+                            ui.add_space(8.0);
                             ui.horizontal_wrapped(|ui| {
-                                self.button(ui, "check", "Check", false, &ctx);
-                                self.button(ui, "reboot", "Reboot head unit", true, &ctx);
-                                self.button(ui, "logs", "Save logs", false, &ctx);
+                                self.button(ui, "check", "Check", false, true, &ctx);
+                                self.button(ui, "reboot", "Reboot head unit", true, false, &ctx);
+                                self.button(ui, "logs", "Save logs", false, false, &ctx);
                             });
                         }
                     });
@@ -1639,7 +1691,7 @@ impl eframe::App for App {
             if running {
                 if matches!(action, "install" | "radxa-make") {
                     if let Some(p) = progress(&log) {
-                        ui.add(egui::ProgressBar::new(p).show_percentage());
+                        ui.add(egui::ProgressBar::new(p).desired_height(8.0).corner_radius(egui::CornerRadius::same(4)).fill(BLUE).show_percentage());
                     }
                 }
                 let last = log.lines().rev().map(str::trim).find(|l| !l.is_empty()).unwrap_or("Starting...");
@@ -1653,7 +1705,7 @@ impl eframe::App for App {
                 };
                 ui.horizontal(|ui| {
                     ui.spinner();
-                    ui.label(now.as_str());
+                    ui.add(egui::Label::new(now.as_str()).truncate()); // a long path does not push Stop off the row
                     if action == "radxa-make" && ui.button("Stop").on_hover_text("The card is then not finished.").clicked() {
                         self.s.lock().unwrap().stop = true;
                     }
@@ -1733,7 +1785,7 @@ impl eframe::App for App {
                 };
                 // under an error: what it means and what to do, in plain words
                 let help = (c != 0).then(|| log.lines().rev().find_map(|l| l.trim().strip_prefix("WHAT TO DO: ")).unwrap_or(crate::STUCK));
-                egui::Frame::group(ui.style()).stroke(egui::Stroke::new(1.0, color)).inner_margin(10.0).show(ui, |ui| {
+                egui::Frame::group(ui.style()).fill(color.gamma_multiply(0.08)).stroke(egui::Stroke::new(1.0, color)).corner_radius(egui::CornerRadius::same(8)).inner_margin(10.0).show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     copy_menu(&ui.add(egui::Label::new(RichText::new(&text).color(color).strong()).wrap()), &text);
                     if let Some(h) = help {
@@ -1804,8 +1856,9 @@ fn field(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32) {
 /// a password box with a button that shows what was typed
 fn secret(ui: &mut egui::Ui, text: &mut String, hint: &str, width: f32, show: &mut bool) {
     ui.horizontal(|ui| {
-        text_box(ui, text, hint, width, !*show);
-        if ui.button(if *show { "Hide" } else { "Show" }).clicked() {
+        let r = text_box(ui, text, hint, width, !*show);
+        // fixed width so the button does not jiggle as the label flips Show<->Hide; height matches the field
+        if ui.add(egui::Button::new(if *show { "Hide" } else { "Show" }).min_size(egui::vec2(54.0, r.rect.height()))).clicked() {
             *show = !*show;
         }
     });
